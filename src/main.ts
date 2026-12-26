@@ -3,9 +3,9 @@ console.log("La boutique démarre");
 import { catalogue } from "./catalogue";
 
 import { formatPrix } from "./outils";
-
 import type { LignePanier,Produit } from "./types";
 import { ajouterAuPanier,retirerDuPanier,nombreArticles,totalPanier } from "./panier";
+
 
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -42,6 +42,11 @@ function creerCarte(Produit: Produit): HTMLElement{
     if (Produit.stock === 0){
         bouton.textContent = "Epuisé"
         bouton.disabled = true;
+    } else {
+        bouton.addEventListener("click",()=>{
+            panier = ajouterAuPanier(panier,Produit);
+            afficherPanier();
+        });
     }
 
     carte.append(titre,prix,bouton);
@@ -56,3 +61,27 @@ function afficherCatalogue(): void{
 afficherCatalogue()
 
 
+let panier:LignePanier[] = [];
+function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+  const li = document.createElement("li");
+  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+
+  const boutonRetirer = document.createElement("button");
+  boutonRetirer.type = "button";
+  boutonRetirer.textContent = "Retirer";
+  boutonRetirer.addEventListener("click", () => {
+    panier = retirerDuPanier(panier, ligne.produit.id);
+    afficherPanier();
+  });
+
+  li.appendChild(boutonRetirer);
+  return li;
+}
+
+function afficherPanier(): void {
+  listePanier.replaceChildren(...panier.map(creerLignePanier));
+  zoneTotal.textContent = formatPrix(totalPanier(panier));
+  compteur.textContent = String(nombreArticles(panier));
+}
+
+afficherPanier();
