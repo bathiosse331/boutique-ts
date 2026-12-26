@@ -3,7 +3,10 @@ console.log("La boutique démarre");
 import { catalogue } from "./catalogue";
 
 import { formatPrix } from "./outils";
-import type { Produit } from "./types";
+
+import type { LignePanier,Produit } from "./types";
+import { ajouterAuPanier,retirerDuPanier,nombreArticles,totalPanier } from "./panier";
+
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
 const element = document.querySelector<T>(selecteur);
@@ -51,3 +54,5 @@ function afficherCatalogue(): void{
 }
 
 afficherCatalogue()
+
+
